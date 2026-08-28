@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CSR & Private Key Generator — 100% Client-Side with ZIP Export</title>
-  <meta name="description" content="Free, 100% client-side Certificate Signing Request (CSR) and Private Key generator with ZIP archiving, multi-domain SANs, RSA & ECDSA support, and batch generation.">
-  <meta name="keywords" content="CSR generator, Certificate Signing Request, PKCS#10, WebCrypto, SSL, TLS, RSA, ECDSA, SAN, Subject Alternative Name, ZIP, GitHub Pages">
-  <meta property="og:title" content="CSR & Private Key Generator — 100% Client-Side">
-  <meta property="og:description" content="Generate PKCS#10 CSRs and Private Keys securely in your browser and download as a ZIP archive.">
+  <title>CSR & Privésleutel Studio — 100% Client-Side met ZIP-export</title>
+  <meta name="description" content="Gratis, 100% client-side Certificaat Ondertekeningsverzoek (CSR) en Privésleutel generator met ZIP-archivering, RSA- en ECDSA-ondersteuning en batch-generatie.">
+  <meta name="keywords" content="CSR generator, Certificate Signing Request, PKCS#10, WebCrypto, SSL, TLS, RSA, ECDSA, ZIP, GitHub Pages, Nederlands">
+  <meta property="og:title" content="CSR & Privésleutel Studio — 100% Client-Side">
+  <meta property="og:description" content="Genereer PKCS#10 CSR's en privésleutels veilig in uw browser en download direct als een ZIP-archief.">
   <meta property="og:type" content="website">
 
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
 </head>
 <body>
 
@@ -21,12 +21,12 @@
       <div class="brand-container">
         <div class="brand-icon-wrapper">🔐</div>
         <div>
-          <h1 class="brand-title">CSR & Key Studio</h1>
-          <p class="brand-subtitle">PKCS#10 Generator & ZIP Archiver for GitHub Pages</p>
+          <h1 class="brand-title">CSR & Sleutel Studio</h1>
+          <p class="brand-subtitle">PKCS#10 Generator & ZIP-archivering voor GitHub Pages</p>
         </div>
       </div>
       <div class="header-badges">
-        <span class="badge-client-side" title="Zero network requests. Cryptographic keys are generated inside browser memory via Web Crypto API.">100% Client-Side Privacy</span>
+        <span class="badge-client-side" title="Geen netwerkverzoeken. Cryptografische sleutels worden gegenereerd in het browsergeheugen via de Web Crypto API.">100% Client-Side Privacy</span>
       </div>
     </div>
   </header>
@@ -38,47 +38,47 @@
     <div class="security-banner">
       <div class="security-banner-icon">🛡️</div>
       <div class="security-banner-content">
-        <h4>Air-Gapped In-Browser Cryptography</h4>
-        <p>Private keys are generated using the hardware-accelerated <code>crypto.subtle</code> Web Crypto API and packaged directly into a ZIP archive in your browser. No data is ever transmitted over the network.</p>
+        <h4>Lokale Cryptografie in uw Browser</h4>
+        <p>Privésleutels worden gegenereerd met de hardware-versnelde <code>crypto.subtle</code> Web Crypto API en direct verpakt in een ZIP-archief in uw browser. Er worden nooit gegevens via het netwerk verzonden.</p>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="nav-tabs-container" role="tablist" aria-label="Main Navigation">
+    <nav class="nav-tabs-container" role="tablist" aria-label="Hoofdnavigatie">
       <button class="nav-tab active" data-tab="single" role="tab" aria-selected="true" id="tab-single">
-        <span>⚡ Single CSR Generator</span>
+        <span>⚡ Enkele CSR Genereren</span>
       </button>
       <button class="nav-tab" data-tab="batch" role="tab" aria-selected="false" id="tab-batch">
         <span>📦 Bulk / Batch Generator</span>
       </button>
       <button class="nav-tab" data-tab="inspect" role="tab" aria-selected="false" id="tab-inspect">
-        <span>🔍 CSR Inspector & Decoder</span>
+        <span>🔍 CSR Inspecteur & Decoder</span>
       </button>
       <button class="nav-tab" data-tab="docs" role="tab" aria-selected="false" id="tab-docs">
-        <span>📖 OpenSSL Guide & FAQ</span>
+        <span>📖 OpenSSL Gids & FAQ</span>
       </button>
     </nav>
 
     <!-- =========================================================================
-         TAB 1: Single CSR Generator
+         TAB 1: Enkele CSR Generator
          ========================================================================= -->
     <section class="tab-pane active" id="pane-single" role="tabpanel" aria-labelledby="tab-single">
       
       <!-- Presets Selector -->
       <div class="presets-bar">
         <div class="presets-label">
-          <span>✨ Quick Preset Templates</span>
+          <span>✨ Snelle Sjablonen</span>
         </div>
         <div class="presets-grid" id="preset-chips-container">
-          <!-- Populated by presets.js -->
+          <!-- Dynamisch gevuld door presets.js -->
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title"><span>📜</span> Certificate Signing Request Parameters</h2>
-            <p class="card-subtitle">Fill in your certificate subject details and cryptographic specifications.</p>
+            <h2 class="card-title"><span>📜</span> Certificaat Ondertekeningsverzoek Parameters</h2>
+            <p class="card-subtitle">Vul de gegevens van uw certificaatonderwerp en gewenste cryptografische specificaties in.</p>
           </div>
         </div>
 
@@ -86,157 +86,136 @@
           <div class="form-grid">
             
             <!-- Common Name -->
-            <div class="form-group">
+            <div class="form-group full-width">
               <label class="form-label" for="single-cn">
                 <span>Common Name (CN) <span class="label-required">*</span></span>
-                <span class="label-hint">Valid URL including "www." (e.g. www.example.com)</span>
+                <span class="label-hint">Geldige URL met "www." (bijv. www.voorbeeld.nl of https://www.voorbeeld.nl)</span>
               </label>
-              <input type="text" id="single-cn" class="form-control" placeholder="www.example.com" required autocomplete="off">
+              <input type="text" id="single-cn" class="form-control" placeholder="www.voorbeeld.nl" required autocomplete="off">
             </div>
 
-            <!-- Organization -->
+            <!-- Organisatie -->
             <div class="form-group">
               <label class="form-label" for="single-org">
-                <span>Organization (O)</span>
-                <span class="label-hint">Legal Company / Entity Name</span>
+                <span>Organisatie (O)</span>
+                <span class="label-hint">Officiële Bedrijfsnaam</span>
               </label>
-              <input type="text" id="single-org" class="form-control" placeholder="Acme Security Inc." autocomplete="off">
+              <input type="text" id="single-org" class="form-control" placeholder="Voorbeeld B.V." autocomplete="off">
             </div>
 
-            <!-- Organizational Unit -->
+            <!-- Afdeling / Organisatie-eenheid -->
             <div class="form-group">
               <label class="form-label" for="single-ou">
-                <span>Organizational Unit (OU)</span>
-                <span class="label-hint">Department / Team</span>
+                <span>Afdeling / Organisatie-eenheid (OU)</span>
+                <span class="label-hint">Afdeling of Team</span>
               </label>
-              <input type="text" id="single-ou" class="form-control" placeholder="IT Infrastructure" autocomplete="off">
+              <input type="text" id="single-ou" class="form-control" placeholder="IT Infrastructuur" autocomplete="off">
             </div>
 
-            <!-- Country -->
+            <!-- Land -->
             <div class="form-group">
               <label class="form-label" for="single-country">
-                <span>Country Code (C)</span>
-                <span class="label-hint">2-letter ISO (e.g. US, GB)</span>
+                <span>Landcode (C)</span>
+                <span class="label-hint">2-letterige ISO-code (bijv. NL, BE)</span>
               </label>
               <select id="single-country" name="country" class="form-control">
-                <!-- Populated dynamically -->
+                <!-- Dynamisch gevuld -->
               </select>
             </div>
 
-            <!-- State / Province -->
+            <!-- Provincie / Staat -->
             <div class="form-group">
               <label class="form-label" for="single-state">
-                <span>State / Province (ST)</span>
-                <span class="label-hint">Full state or region</span>
+                <span>Provincie / Staat (ST)</span>
+                <span class="label-hint">Volledige provincie of regio</span>
               </label>
-              <input type="text" id="single-state" class="form-control" placeholder="California" autocomplete="off">
+              <input type="text" id="single-state" class="form-control" placeholder="Noord-Holland" autocomplete="off">
             </div>
 
-            <!-- City / Locality -->
+            <!-- Plaats / Gemeente -->
             <div class="form-group">
               <label class="form-label" for="single-locality">
-                <span>City / Locality (L)</span>
-                <span class="label-hint">City or Municipality</span>
+                <span>Plaats / Gemeente (L)</span>
+                <span class="label-hint">Stad of vestigingsplaats</span>
               </label>
-              <input type="text" id="single-locality" class="form-control" placeholder="San Francisco" autocomplete="off">
+              <input type="text" id="single-locality" class="form-control" placeholder="Amsterdam" autocomplete="off">
             </div>
 
-            <!-- Email Address -->
-            <div class="form-group full-width">
+            <!-- E-mailadres -->
+            <div class="form-group">
               <label class="form-label" for="single-email">
-                <span>Email Address (Optional)</span>
-                <span class="label-hint">Technical contact email</span>
+                <span>E-mailadres (Optioneel)</span>
+                <span class="label-hint">Technisch contactadres</span>
               </label>
-              <input type="email" id="single-email" class="form-control" placeholder="admin@example.com" autocomplete="off">
+              <input type="email" id="single-email" class="form-control" placeholder="beheer@voorbeeld.nl" autocomplete="off">
             </div>
 
-            <!-- Cryptographic Algorithm Configuration -->
+            <!-- Cryptografisch Algoritme -->
             <div class="form-group">
-              <label class="form-label" for="single-key-type">Key Algorithm</label>
+              <label class="form-label" for="single-key-type">Sleutelalgoritme</label>
               <select id="single-key-type" class="form-control">
-                <option value="RSA" selected>RSA (Industry Standard)</option>
-                <option value="ECDSA">ECDSA (Modern & Fast)</option>
+                <option value="RSA" selected>RSA (Industriestandaard)</option>
+                <option value="ECDSA">ECDSA (Modern & Snel)</option>
               </select>
             </div>
 
-            <!-- RSA Key Size Options -->
+            <!-- RSA Sleutellengte Opties -->
             <div class="form-group" id="rsa-options-group">
-              <label class="form-label" for="single-rsa-size">RSA Key Length</label>
+              <label class="form-label" for="single-rsa-size">RSA Sleutellengte</label>
               <select id="single-rsa-size" class="form-control">
-                <option value="2048" selected>2048-bit (Standard)</option>
-                <option value="3072">3072-bit (Recommended High Security)</option>
-                <option value="4096">4096-bit (Maximum Security)</option>
+                <option value="2048" selected>2048-bit (Standaard)</option>
+                <option value="3072">3072-bit (Aanbevolen Hoge Beveiliging)</option>
+                <option value="4096">4096-bit (Maximale Beveiliging)</option>
               </select>
             </div>
 
-            <!-- ECDSA Curve Options -->
+            <!-- ECDSA Kromme Opties -->
             <div class="form-group" id="ecc-options-group" style="display: none;">
-              <label class="form-label" for="single-ecc-curve">Elliptic Curve</label>
+              <label class="form-label" for="single-ecc-curve">Elliptische Kromme</label>
               <select id="single-ecc-curve" class="form-control">
-                <option value="P-256" selected>NIST P-256 / secp256r1 (Default)</option>
-                <option value="P-384">NIST P-384 / secp384r1 (Stronger)</option>
-                <option value="P-521">NIST P-521 (High Security)</option>
+                <option value="P-256" selected>NIST P-256 / secp256r1 (Standaard)</option>
+                <option value="P-384">NIST P-384 / secp384r1 (Sterker)</option>
+                <option value="P-521">NIST P-521 (Hoge Beveiliging)</option>
               </select>
             </div>
 
-            <!-- Hash Algorithm -->
+            <!-- Hash-algoritme -->
             <div class="form-group">
-              <label class="form-label" for="single-hash-alg">Signature Hash Algorithm</label>
+              <label class="form-label" for="single-hash-alg">Handtekening Hash-algoritme</label>
               <select id="single-hash-alg" class="form-control">
-                <option value="SHA-256" selected>SHA-256 (Standard)</option>
-                <option value="SHA-384">SHA-384 (Enhanced)</option>
-                <option value="SHA-512">SHA-512 (Maximum)</option>
+                <option value="SHA-256" selected>SHA-256 (Standaard)</option>
+                <option value="SHA-384">SHA-384 (Verhoogd)</option>
+                <option value="SHA-512">SHA-512 (Maximaal)</option>
               </select>
-            </div>
-
-            <!-- Subject Alternative Names (SAN) Section -->
-            <div class="form-group full-width">
-              <label class="form-label">
-                <span>Subject Alternative Names (SAN)</span>
-                <span class="label-hint">Additional hostnames, wildcards, or IP addresses</span>
-              </label>
-              <div class="san-input-group">
-                <select id="single-san-type" class="form-control san-type-select">
-                  <option value="dns">DNS</option>
-                  <option value="ip">IP Address</option>
-                  <option value="email">Email</option>
-                  <option value="uri">URI</option>
-                </select>
-                <input type="text" id="single-san-input" class="form-control" placeholder="e.g. www.example.com, api.example.com, 192.168.1.1">
-                <button type="button" id="single-add-san-btn" class="btn btn-outline">Add SAN</button>
-              </div>
-              <div class="san-chips-list" id="single-san-list">
-                <!-- Rendered dynamically -->
-              </div>
             </div>
 
           </div>
 
           <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
             <button type="submit" id="single-generate-btn" class="btn btn-primary btn-lg">
-              <span>⚡ Generate CSR & Private Key</span>
+              <span>⚡ Genereer CSR & Privésleutel</span>
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Generated Result Section -->
+      <!-- Gegenereerd Resultaat Kaart -->
       <div class="result-card" id="single-result-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title"><span>🎉</span> Certificate Signing Request Generated</h2>
-            <p class="card-subtitle">Download your package as a ZIP archive or copy individual PEM files below.</p>
+            <h2 class="card-title"><span>🎉</span> Certificaat Ondertekeningsverzoek Gegenereerd</h2>
+            <p class="card-subtitle">Download uw CSR direct in een ZIP-bestand of kopieer de afzonderlijke PEM-bestanden hieronder.</p>
           </div>
         </div>
 
-        <!-- Summary stats -->
+        <!-- Samenvatting statistieken -->
         <div class="result-summary-grid">
           <div>
             <div class="summary-stat-label">Common Name</div>
             <div class="summary-stat-value" id="res-summary-cn">-</div>
           </div>
           <div>
-            <div class="summary-stat-label">Key Algorithm</div>
+            <div class="summary-stat-label">Sleutelalgoritme</div>
             <div class="summary-stat-value" id="res-summary-alg">-</div>
           </div>
           <div>
@@ -244,7 +223,7 @@
             <div class="summary-stat-value" id="res-summary-hash">-</div>
           </div>
           <div>
-            <div class="summary-stat-label">Generation Time</div>
+            <div class="summary-stat-label">Generatietijd</div>
             <div class="summary-stat-value" id="res-summary-time">-</div>
           </div>
         </div>
@@ -253,10 +232,10 @@
         <div class="code-viewer-container">
           <div class="code-header">
             <div class="code-filename">
-              <span>📄</span> <span id="res-csr-filename">domain.csr</span>
+              <span>📄</span> <span id="res-csr-filename">domein.csr</span>
             </div>
             <div class="code-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-csr">Copy CSR</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-csr">Kopieer CSR</button>
               <button type="button" class="btn btn-cyan btn-sm" id="btn-download-csr-zip-quick">Download CSR (.zip)</button>
               <button type="button" class="btn btn-outline btn-sm" id="btn-download-csr">Download .CSR</button>
             </div>
@@ -264,41 +243,41 @@
           <pre class="code-box" id="res-csr-pem"></pre>
         </div>
 
-        <!-- Private Key Viewer -->
+        <!-- Privésleutel Viewer -->
         <div class="code-viewer-container">
           <div class="code-header">
             <div class="code-filename">
-              <span>🔑</span> <span id="res-key-filename">domain.key</span>
-              <span class="badge badge-warning" style="margin-left: 0.5rem;">Keep Confidential</span>
+              <span>🔑</span> <span id="res-key-filename">domein.key</span>
+              <span class="badge badge-warning" style="margin-left: 0.5rem;">Geheim Houden</span>
             </div>
             <div class="code-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-key">Copy Key</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-key">Kopieer Sleutel</button>
               <button type="button" class="btn btn-outline btn-sm" id="btn-download-key">Download .KEY</button>
             </div>
           </div>
           <pre class="code-box" id="res-key-pem"></pre>
         </div>
 
-        <!-- OpenSSL Verification Command Box -->
+        <!-- OpenSSL Verificatiecommando Box -->
         <div class="code-viewer-container">
           <div class="code-header">
             <div class="code-filename">
-              <span>💻</span> OpenSSL Verification Command
+              <span>💻</span> OpenSSL Verificatiecommando
             </div>
             <div class="code-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-openssl">Copy Command</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-openssl">Kopieer Commando</button>
             </div>
           </div>
           <pre class="code-box command-box" id="res-openssl-cmd"></pre>
         </div>
 
-        <!-- Main ZIP Action -->
+        <!-- Hoofdactie Knoppen -->
         <div class="result-main-actions">
           <button type="button" class="btn btn-cyan btn-lg" id="btn-download-csr-zip">
-            <span>📦 Download CSR in ZIP (.csr inside .zip)</span>
+            <span>📦 Download CSR in ZIP (.csr in .zip)</span>
           </button>
           <button type="button" class="btn btn-outline btn-lg" id="btn-download-single-zip">
-            <span>📦 Download Full Package ZIP (.csr + .key + info.txt)</span>
+            <span>📦 Download Volledig Pakket ZIP (.csr + .key + info.txt)</span>
           </button>
         </div>
       </div>
@@ -312,64 +291,64 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title"><span>📦</span> Batch Certificate Signing Request Generator</h2>
-            <p class="card-subtitle">Generate tens or hundreds of distinct private keys and CSRs simultaneously into a unified ZIP archive.</p>
+            <h2 class="card-title"><span>📦</span> Batch Certificaat Ondertekeningsverzoek Generator</h2>
+            <p class="card-subtitle">Genereer gelijktijdig meerdere afzonderlijke privésleutels en CSR's in een gecombineerd ZIP-archief.</p>
           </div>
         </div>
 
         <div class="form-grid">
           
-          <!-- Domains Multi-line input -->
+          <!-- Domeinen Multi-line input -->
           <div class="form-group full-width">
             <label class="form-label" for="batch-domains-input">
-              <span>Domain List (One per line, or CSV format)</span>
-              <span class="label-hint">CSV format supported: <code>Domain, SAN1;SAN2, Organization, Country</code></span>
+              <span>Domeinenlijst (Eén per regel, of CSV: Domein, Organisatie, Land)</span>
+              <span class="label-hint">Alle domeinen moeten "www." bevatten (bijv. <code>www.voorbeeld.nl</code>)</span>
             </label>
-            <textarea id="batch-domains-input" class="form-control" rows="6" placeholder="www.example.com
-www.api.example.com
-www.auth.example.com
-www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></textarea>
+            <textarea id="batch-domains-input" class="form-control" rows="6" placeholder="www.voorbeeld.nl
+www.api.voorbeeld.nl
+www.app.voorbeeld.nl
+www.mijnbedrijf.nl, Mijn Bedrijf B.V., NL"></textarea>
           </div>
 
-          <!-- File Upload dropzone -->
+          <!-- Bestand upload dropzone -->
           <div class="form-group full-width">
-            <label class="form-label">Or Upload a List File (.txt or .csv)</label>
+            <label class="form-label">Of Upload een Lijstbestand (.txt of .csv)</label>
             <input type="file" id="batch-file-input" accept=".txt,.csv" style="display: none;">
             <div class="dropzone" onclick="document.getElementById('batch-file-input').click()">
               <div class="dropzone-icon">📁</div>
-              <div class="dropzone-title">Click or Drag & Drop a .txt / .csv file here</div>
-              <div class="dropzone-desc">Plain text domains or comma-separated values</div>
+              <div class="dropzone-title">Klik of sleep hier een .txt / .csv bestand naartoe</div>
+              <div class="dropzone-desc">Platte tekst met domeinen of door komma's gescheiden waarden</div>
             </div>
           </div>
 
-          <!-- Shared Defaults -->
+          <!-- Standaardwaarden -->
           <div class="form-group">
-            <label class="form-label" for="batch-org">Default Organization (O)</label>
-            <input type="text" id="batch-org" class="form-control" placeholder="Acme Global Inc.">
+            <label class="form-label" for="batch-org">Standaard Organisatie (O)</label>
+            <input type="text" id="batch-org" class="form-control" placeholder="Voorbeeld B.V.">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-ou">Default Organizational Unit (OU)</label>
-            <input type="text" id="batch-ou" class="form-control" placeholder="DevOps & Infrastructure">
+            <label class="form-label" for="batch-ou">Standaard Afdeling (OU)</label>
+            <input type="text" id="batch-ou" class="form-control" placeholder="DevOps & Infrastructuur">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-country">Default Country (C)</label>
+            <label class="form-label" for="batch-country">Standaard Land (C)</label>
             <select id="batch-country" name="country" class="form-control"></select>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-state">Default State / Province (ST)</label>
-            <input type="text" id="batch-state" class="form-control" placeholder="California">
+            <label class="form-label" for="batch-state">Standaard Provincie (ST)</label>
+            <input type="text" id="batch-state" class="form-control" placeholder="Noord-Holland">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-locality">Default City / Locality (L)</label>
-            <input type="text" id="batch-locality" class="form-control" placeholder="San Francisco">
+            <label class="form-label" for="batch-locality">Standaard Plaats (L)</label>
+            <input type="text" id="batch-locality" class="form-control" placeholder="Amsterdam">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-key-type">Key Algorithm</label>
+            <label class="form-label" for="batch-key-type">Sleutelalgoritme</label>
             <select id="batch-key-type" class="form-control">
               <option value="RSA" selected>RSA</option>
               <option value="ECDSA">ECDSA</option>
@@ -377,7 +356,7 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
           </div>
 
           <div class="form-group" id="batch-rsa-group">
-            <label class="form-label" for="batch-rsa-size">RSA Key Size</label>
+            <label class="form-label" for="batch-rsa-size">RSA Sleutelgrootte</label>
             <select id="batch-rsa-size" class="form-control">
               <option value="2048" selected>2048-bit</option>
               <option value="3072">3072-bit</option>
@@ -386,7 +365,7 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
           </div>
 
           <div class="form-group" id="batch-ecc-group" style="display: none;">
-            <label class="form-label" for="batch-ecc-curve">Elliptic Curve</label>
+            <label class="form-label" for="batch-ecc-curve">Elliptische Kromme</label>
             <select id="batch-ecc-curve" class="form-control">
               <option value="P-256" selected>P-256 (secp256r1)</option>
               <option value="P-384">P-384 (secp384r1)</option>
@@ -395,7 +374,7 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-hash-alg">Hash Algorithm</label>
+            <label class="form-label" for="batch-hash-alg">Hash-algoritme</label>
             <select id="batch-hash-alg" class="form-control">
               <option value="SHA-256" selected>SHA-256</option>
               <option value="SHA-384">SHA-384</option>
@@ -404,10 +383,10 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="batch-zip-structure">ZIP Archive Structure</label>
+            <label class="form-label" for="batch-zip-structure">ZIP-archiefstructuur</label>
             <select id="batch-zip-structure" class="form-control">
-              <option value="folders" selected>Organized subfolders per domain (domain/domain.csr)</option>
-              <option value="flat">Flat folder with prefixed filenames</option>
+              <option value="folders" selected>Submappen per domein (domein/domein.csr)</option>
+              <option value="flat">Platte lijst met bestandsnamen</option>
             </select>
           </div>
 
@@ -415,42 +394,42 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
 
         <div style="margin-top: 1.5rem;">
           <button type="button" id="batch-generate-btn" class="btn btn-primary btn-lg">
-            <span>⚡ Start Batch CSR Generation</span>
+            <span>⚡ Start Batch CSR Generatie</span>
           </button>
         </div>
 
-        <!-- Live Progress Container -->
+        <!-- Voortgangsbalk -->
         <div class="progress-container" id="batch-progress-container" style="display: none;">
           <div class="progress-header">
-            <span id="batch-progress-text">Preparing generation...</span>
+            <span id="batch-progress-text">Generatie voorbereiden...</span>
           </div>
           <div class="progress-track">
             <div class="progress-bar-fill" id="batch-progress-bar"></div>
           </div>
         </div>
 
-        <!-- Batch Results Table -->
+        <!-- Batch Resultatentabel -->
         <table class="data-table" id="batch-results-table" style="display: none;">
           <thead>
             <tr>
-              <th>Domain / Common Name</th>
-              <th>Key Algorithm</th>
+              <th>Domein / Common Name</th>
+              <th>Sleutelalgoritme</th>
               <th>Status</th>
-              <th>Actions</th>
+              <th>Acties</th>
             </tr>
           </thead>
           <tbody id="batch-results-tbody">
-            <!-- Populated dynamically -->
+            <!-- Dynamisch gevuld -->
           </tbody>
         </table>
 
-        <!-- Download Batch ZIP Button -->
+        <!-- Download Batch ZIP Knoppen -->
         <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
           <button type="button" class="btn btn-cyan btn-lg" id="batch-download-csr-zip-btn" style="display: none;">
-            <span>📦 Download All CSRs in ZIP Archive</span>
+            <span>📦 Download Alle CSR's in ZIP-archief</span>
           </button>
           <button type="button" class="btn btn-outline btn-lg" id="batch-download-zip-btn" style="display: none;">
-            <span>📦 Download Full Archive ZIP (.csr + .key)</span>
+            <span>📦 Download Volledig Archief ZIP (.csr + .key)</span>
           </button>
         </div>
 
@@ -458,14 +437,14 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
     </section>
 
     <!-- =========================================================================
-         TAB 3: CSR Inspector & Decoder
+         TAB 3: CSR Inspecteur & Decoder
          ========================================================================= -->
     <section class="tab-pane" id="pane-inspect" role="tabpanel" aria-labelledby="tab-inspect">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title"><span>🔍</span> PKCS#10 CSR Inspector & Validator</h2>
-            <p class="card-subtitle">Paste any PEM Certificate Signing Request or upload a <code>.csr</code> file to decode its ASN.1 structure and verify self-signatures.</p>
+            <h2 class="card-title"><span>🔍</span> PKCS#10 CSR Inspecteur & Validator</h2>
+            <p class="card-subtitle">Plak een PEM-certificaataanvraag of upload een <code>.csr</code> bestand om de ASN.1-structuur te controleren en de handtekening te verifiëren.</p>
           </div>
         </div>
 
@@ -473,12 +452,12 @@ www.service.internal, dns:www.service.internal;ip:10.0.0.1, Internal Ops, US"></
         <input type="file" id="inspect-file-input" accept=".csr,.pem,.txt" style="display: none;">
         <div class="dropzone" id="inspect-dropzone">
           <div class="dropzone-icon">📥</div>
-          <div class="dropzone-title">Click or Drop a .csr / .pem file here</div>
-          <div class="dropzone-desc">Supports all standard PKCS#10 Certificate Signing Requests</div>
+          <div class="dropzone-title">Klik of sleep een .csr / .pem bestand hiernaartoe</div>
+          <div class="dropzone-desc">Ondersteunt alle standaard PKCS#10 certificaataanvragen</div>
         </div>
 
         <div class="form-group full-width">
-          <label class="form-label" for="inspect-csr-input">Or Paste PEM Content</label>
+          <label class="form-label" for="inspect-csr-input">Of Plak PEM-inhoud</label>
           <textarea id="inspect-csr-input" class="form-control" rows="6" placeholder="-----BEGIN CERTIFICATE REQUEST-----
 MIICvDCCAaQCAQAwdzELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlmb3JuaWEx
 ...
@@ -487,28 +466,28 @@ MIICvDCCAaQCAQAwdzELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlmb3JuaWEx
 
         <div style="margin-top: 1.25rem;">
           <button type="button" id="inspect-decode-btn" class="btn btn-primary btn-lg">
-            <span>🔍 Inspect & Verify CSR</span>
+            <span>🔍 Inspecteer & Verifieer CSR</span>
           </button>
         </div>
 
-        <!-- Decoded Result Card -->
+        <!-- Gedecodeerd Resultaat Kaart -->
         <div class="result-card" id="inspect-result-card">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span>📋</span> Decoded CSR Information</h2>
+              <h2 class="card-title"><span>📋</span> Gedecodeerde CSR-informatie</h2>
             </div>
             <div>
-              <span id="inspect-sig-badge" class="badge badge-success badge-lg">✓ Self-Signature Verified OK</span>
+              <span id="inspect-sig-badge" class="badge badge-success badge-lg">✓ Zelfondertekening Geverifieerd (OK)</span>
             </div>
           </div>
 
           <div class="result-summary-grid">
             <div>
-              <div class="summary-stat-label">Public Key Algorithm</div>
+              <div class="summary-stat-label">Publieke Sleutel Algoritme</div>
               <div class="summary-stat-value" id="inspect-pubkey-alg">-</div>
             </div>
             <div>
-              <div class="summary-stat-label">Signature Digest Algorithm</div>
+              <div class="summary-stat-label">Handtekening Digest Algoritme</div>
               <div class="summary-stat-value" id="inspect-sig-alg">-</div>
             </div>
           </div>
@@ -516,22 +495,18 @@ MIICvDCCAaQCAQAwdzELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlmb3JuaWEx
           <table class="data-table">
             <tbody>
               <tr><th style="width: 250px;">Common Name (CN)</th><td id="inspect-cn"></td></tr>
-              <tr><th>Organization (O)</th><td id="inspect-org"></td></tr>
-              <tr><th>Organizational Unit (OU)</th><td id="inspect-ou"></td></tr>
-              <tr><th>Country (C)</th><td id="inspect-country"></td></tr>
-              <tr><th>State / Province (ST)</th><td id="inspect-state"></td></tr>
-              <tr><th>Locality / City (L)</th><td id="inspect-locality"></td></tr>
-              <tr><th>Email Address</th><td id="inspect-email"></td></tr>
-              <tr>
-                <th>Subject Alternative Names (SAN)</th>
-                <td><div id="inspect-san-list" class="san-chips-list" style="border: none; padding: 0;"></div></td>
-              </tr>
+              <tr><th>Organisatie (O)</th><td id="inspect-org"></td></tr>
+              <tr><th>Afdeling (OU)</th><td id="inspect-ou"></td></tr>
+              <tr><th>Land (C)</th><td id="inspect-country"></td></tr>
+              <tr><th>Provincie / Staat (ST)</th><td id="inspect-state"></td></tr>
+              <tr><th>Plaats / Gemeente (L)</th><td id="inspect-locality"></td></tr>
+              <tr><th>E-mailadres</th><td id="inspect-email"></td></tr>
             </tbody>
           </table>
 
           <div class="code-viewer-container" style="margin-top: 1.5rem;">
             <div class="code-header">
-              <div class="code-filename"><span>🔏</span> Digital Signature Hex</div>
+              <div class="code-filename"><span>🔏</span> Digitale Handtekening Hex</div>
             </div>
             <pre class="code-box" id="inspect-sig-hex"></pre>
           </div>
@@ -541,50 +516,50 @@ MIICvDCCAaQCAQAwdzELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlmb3JuaWEx
     </section>
 
     <!-- =========================================================================
-         TAB 4: Docs & FAQ
+         TAB 4: OpenSSL Gids & FAQ
          ========================================================================= -->
     <section class="tab-pane" id="pane-docs" role="tabpanel" aria-labelledby="tab-docs">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title"><span>📖</span> OpenSSL Reference & Frequently Asked Questions</h2>
-            <p class="card-subtitle">Essential commands and technical guidelines for managing CSRs and Private Keys.</p>
+            <h2 class="card-title"><span>📖</span> OpenSSL Referentie & Veelgestelde Vragen</h2>
+            <p class="card-subtitle">Handige commando's en technische richtlijnen voor het beheren van CSR's en privésleutels.</p>
           </div>
         </div>
 
         <div class="faq-grid">
           <div class="faq-item">
-            <h3><span>🔒</span> What is a CSR?</h3>
-            <p>A Certificate Signing Request (CSR) is an encoded message sent to a Certificate Authority (CA) like Let's Encrypt, DigiCert, or Sectigo to request a signed SSL/TLS certificate. It contains your domain name, public key, and signature proving you hold the corresponding private key.</p>
+            <h3><span>🔒</span> Wat is een CSR?</h3>
+            <p>Een Certificate Signing Request (CSR) is een gecodeerd verzoek dat naar een Certificaatautoriteit (CA) zoals Let's Encrypt, DigiCert of Sectigo wordt gestuurd om een geldig SSL/TLS-certificaat aan te vragen. Het bevat uw domeinnaam (Common Name), publieke sleutel en een handtekening die bewijst dat u de bijbehorende privésleutel bezit.</p>
           </div>
 
           <div class="faq-item">
-            <h3><span>🛡️</span> Is this tool really secure?</h3>
-            <p>Yes. The entire application runs client-side in your web browser utilizing the native <strong>Web Crypto API</strong>. Your private keys are never transmitted over the Internet, never written to a server log, and stay entirely in your local browser sandbox.</p>
+            <h3><span>🛡️</span> Is deze applicatie echt veilig?</h3>
+            <p>Ja. De gehele applicatie draait 100% lokaal in uw webbrowser met behulp van de native <strong>Web Crypto API</strong>. Uw privésleutels worden nooit over het internet verzonden, niet opgeslagen op een server en blijven strikt binnen uw lokale browsersessie.</p>
           </div>
 
           <div class="faq-item">
-            <h3><span>💻</span> How do I verify a CSR with OpenSSL?</h3>
-            <pre class="code-box command-box" style="margin-top: 0.5rem;">$ openssl req -text -noout -verify -in domain.csr</pre>
-            <p style="margin-top: 0.5rem;">This command decodes all fields and checks that the self-signature is mathematically valid.</p>
+            <h3><span>💻</span> Hoe verifieer ik een CSR met OpenSSL?</h3>
+            <pre class="code-box command-box" style="margin-top: 0.5rem;">$ openssl req -text -noout -verify -in domein.csr</pre>
+            <p style="margin-top: 0.5rem;">Dit commando decodeert alle velden en controleert of de zelfondertekende handtekening wiskundig geldig is.</p>
           </div>
 
           <div class="faq-item">
-            <h3><span>🔑</span> How do I check a Private Key?</h3>
-            <pre class="code-box command-box" style="margin-top: 0.5rem;">$ openssl pkey -in domain.key -check</pre>
-            <p style="margin-top: 0.5rem;">Verifies that the private key parameters are structurally valid and not corrupted.</p>
+            <h3><span>🔑</span> Hoe controleer ik een Privésleutel?</h3>
+            <pre class="code-box command-box" style="margin-top: 0.5rem;">$ openssl pkey -in domein.key -check</pre>
+            <p style="margin-top: 0.5rem;">Controleert of de parameters van de privésleutel structureel geldig zijn en niet beschadigd zijn.</p>
           </div>
 
           <div class="faq-item">
-            <h3><span>🔗</span> How to verify a Key matches a CSR?</h3>
-            <pre class="code-box command-box" style="margin-top: 0.5rem;">$ openssl req -noout -modulus -in domain.csr | openssl md5
-$ openssl pkey -noout -modulus -in domain.key | openssl md5</pre>
-            <p style="margin-top: 0.5rem;">If the MD5 checksums match, the private key matches the CSR.</p>
+            <h3><span>🔗</span> Hoe controleer ik of een Sleutel bij een CSR hoort?</h3>
+            <pre class="code-box command-box" style="margin-top: 0.5rem;">$ openssl req -noout -modulus -in domein.csr | openssl md5
+$ openssl pkey -noout -modulus -in domein.key | openssl md5</pre>
+            <p style="margin-top: 0.5rem;">Als beide MD5-hashes identiek zijn, hoort de privésleutel exact bij het ondertekeningsverzoek.</p>
           </div>
 
           <div class="faq-item">
-            <h3><span>🚀</span> How to deploy on GitHub Pages?</h3>
-            <p>Simply push the repository files (<code>index.html</code>, <code>css/</code>, <code>js/</code>, <code>vendor/</code>) to a GitHub repository, enable <strong>Settings &gt; Pages &gt; Deploy from Branch (main)</strong>, and your generator will be live instantly with HTTPS!</p>
+            <h3><span>🚀</span> Hoe publiceer ik dit op GitHub Pages?</h3>
+            <p>Plaats de bestanden (<code>index.html</code>, <code>css/</code>, <code>js/</code>, <code>vendor/</code>) in een GitHub-repository en activeer <strong>Settings &gt; Pages &gt; Deploy from Branch (main)</strong>. Uw applicatie is direct live en beveiligd met HTTPS!</p>
           </div>
         </div>
       </div>
@@ -594,10 +569,10 @@ $ openssl pkey -noout -modulus -in domain.key | openssl md5</pre>
 
   <!-- Site Footer -->
   <footer class="site-footer">
-    <p>100% Client-Side WebCrypto PKCS#10 Certificate Request Generator • Designed for GitHub Pages</p>
+    <p>100% Client-Side WebCrypto PKCS#10 Certificaataanvraag Generator • Ontworpen voor GitHub Pages</p>
   </footer>
 
-  <!-- Toast Notification Container -->
+  <!-- Toast Notificatie Container -->
   <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Scripts -->

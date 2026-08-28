@@ -1,23 +1,33 @@
 /**
- * ZIP Exporter Utility using JSZip.
- * Generates structured ZIP archives for single and batch CSR/Key generation.
+ * ZIP Export Hulpprogramma met JSZip (Nederlands).
+ * Genereert gestructureerde ZIP-archieven voor enkele en batch CSR/Sleutel generatie.
  */
 
 (function (global) {
   'use strict';
 
+  function getJSZip() {
+    if (typeof window !== 'undefined' && window.JSZip) return window.JSZip;
+    if (typeof globalThis !== 'undefined' && globalThis.JSZip) return globalThis.JSZip;
+    if (typeof global !== 'undefined' && global.JSZip) return global.JSZip;
+    if (typeof module !== 'undefined' && module.exports && typeof module.exports === 'function') return module.exports;
+    return undefined;
+  }
+
   class ZipExporter {
     constructor() {
-      if (typeof global.JSZip === 'undefined') {
-        throw new Error('JSZip library is required for ZIP packaging.');
+      const jszip = getJSZip();
+      if (!jszip) {
+        throw new Error('JSZip-bibliotheek is vereist voor ZIP-verpakking.');
       }
+      this.JSZip = jszip;
     }
 
     /**
-     * Clean domain name for safe filenames
+     * Schoon domeinnaam op voor veilige bestandsnamen
      */
     sanitizeFilename(name) {
-      if (!name) return 'certificate';
+      if (!name) return 'certificaat';
       return name
         .replace(/^\*\./, 'wildcard_')
         .replace(/[^a-zA-Z0-9_\-\.]/g, '_')
@@ -25,80 +35,78 @@
     }
 
     /**
-     * Generate human-readable info README text for a certificate request
+     * Genereer documentatie- en verificatietekst voor certificaataanvraag
      */
     generateInfoText(item) {
       const meta = item.metadata || {};
-      const cn = meta.commonName || 'Unnamed';
+      const cn = meta.commonName || 'Naamloos';
       const safeName = this.sanitizeFilename(cn);
-      const sans = (meta.sans || []).map(s => typeof s === 'string' ? s : `${s.type}:${s.value}`).join(', ');
 
       return `================================================================================
-CERTIFICATE SIGNING REQUEST (CSR) & PRIVATE KEY ARCHIVE
+CERTIFICAAT ONDERTEKENINGSVERZOEK (CSR) & PRIVÉSLEUTEL ARCHIEF
 ================================================================================
-Generated: ${meta.createdAt || new Date().toISOString()}
+Aangemaakt op:    ${meta.createdAt || new Date().toISOString()}
 Common Name (CN): ${cn}
-Organization (O): ${meta.organization || 'N/A'}
-Country (C):      ${meta.country || 'N/A'}
-Key Algorithm:    ${meta.keyDetails || meta.keyType || 'RSA 2048-bit'}
-Hash Algorithm:   ${meta.hashAlgorithm || 'SHA-256'}
-Subject Alt Names: ${sans || 'None'}
+Organisatie (O):  ${meta.organization || 'N.v.t.'}
+Land (C):         ${meta.country || 'N.v.t.'}
+Sleutelalgoritme: ${meta.keyDetails || meta.keyType || 'RSA 2048-bit'}
+Hash-algoritme:   ${meta.hashAlgorithm || 'SHA-256'}
 
-SECURITY NOTICE:
+BEVEILIGINGSINSTRUCTIE:
 --------------------------------------------------------------------------------
-- Keep your Private Key (${safeName}.key) SECURE and CONFIDENTIAL.
-- Never email your private key or share it with unauthorized parties.
-- Only send the CSR file (${safeName}.csr) to your Certificate Authority (CA).
+- Bewaar uw Privésleutel (${safeName}.key) STRIKT GEHEIM en VEILIG.
+- Deel uw privésleutel nooit via e-mail of met onbevoegden.
+- Stuur uitsluitend het CSR-bestand (${safeName}.csr) naar uw Certificaatautoriteit (CA).
 
-INCLUDED FILES:
+MEEGELEVERDE BESTANDEN:
 --------------------------------------------------------------------------------
-- ${safeName}.csr          : Certificate Signing Request (Send to CA / Let's Encrypt / DigiCert)
-- ${safeName}.key          : Private Key in standard PKCS#8 PEM format
-- ${safeName}.pub          : Subject Public Key in PEM format
-- info.txt                 : This documentation and verification summary
+- ${safeName}.csr          : Certificaat Ondertekeningsverzoek (Verzend naar uw CA / Let's Encrypt / DigiCert)
+- ${safeName}.key          : Privésleutel in standaard PKCS#8 PEM-formaat
+- ${safeName}.pub          : Publieke sleutel in PEM-formaat
+- info.txt                 : Deze documentatie en verificatiehandleiding
 
-VERIFICATION COMMANDS (OpenSSL):
+OPENSSL VERIFICATIECOMMANDO'S:
 --------------------------------------------------------------------------------
-1. Inspect & verify CSR self-signature:
+1. Inspecteer en verifieer de CSR-zelfondertekening:
    $ openssl req -text -noout -verify -in ${safeName}.csr
 
-2. Verify Private Key integrity:
+2. Controleer de integriteit van de privésleutel:
    $ openssl pkey -in ${safeName}.key -text -noout
 
-3. Verify CSR and Private Key match (modulus / public key hash):
+3. Controleer of de CSR en Privésleutel bij elkaar horen (modulus hash):
    $ openssl req -noout -modulus -in ${safeName}.csr | openssl md5
    $ openssl pkey -noout -modulus -in ${safeName}.key | openssl md5
 
-Generated with 100% client-side privacy via Web Crypto API.
+100% client-side gegenereerd via de browser Web Crypto API.
 ================================================================================
 `;
     }
 
     /**
-     * Package a single CSR + Key pair into a ZIP archive
+     * Verpak een enkele CSR + Sleutel in een ZIP-archief
      */
     async createSingleZip(item, options = {}) {
-      const zip = new global.JSZip();
-      const cn = item.metadata?.commonName || 'domain';
+      const zip = new this.JSZip();
+      const cn = item.metadata?.commonName || 'domein';
       const safeName = this.sanitizeFilename(cn);
 
-      // CSR file
+      // CSR-bestand
       zip.file(`${safeName}.csr`, item.csrPem);
 
-      // Private Key (PKCS#8)
+      // Privésleutel (PKCS#8)
       zip.file(`${safeName}.key`, item.privateKeyPem);
 
-      // Optional PKCS#1 traditional RSA Key
+      // Optionele traditionele PKCS#1 RSA sleutel
       if (item.rsaPrivateKeyPem && options.includeRsaPkcs1) {
         zip.file(`${safeName}_rsa_pkcs1.key`, item.rsaPrivateKeyPem);
       }
 
-      // Public Key
+      // Publieke sleutel
       if (item.publicKeyPem) {
         zip.file(`${safeName}.pub`, item.publicKeyPem);
       }
 
-      // Info text
+      // Info tekst
       zip.file(`info.txt`, this.generateInfoText(item));
 
       const content = await zip.generateAsync({
@@ -107,27 +115,27 @@ Generated with 100% client-side privacy via Web Crypto API.
         compressionOptions: { level: 6 }
       });
 
-      const zipFilename = options.filename || `${safeName}_csr_package.zip`;
+      const zipFilename = options.filename || `${safeName}_pakket.zip`;
       return { blob: content, filename: zipFilename };
     }
 
     /**
-     * Package only the CSR into a ZIP archive
+     * Verpak alleen het CSR-bestand in een ZIP-archief
      */
     async createCsrOnlyZip(item, options = {}) {
-      const zip = new global.JSZip();
-      const cn = item.metadata?.commonName || 'domain';
+      const zip = new this.JSZip();
+      const cn = item.metadata?.commonName || 'domein';
       const safeName = this.sanitizeFilename(cn);
 
-      // CSR file
+      // CSR-bestand
       zip.file(`${safeName}.csr`, item.csrPem);
 
-      // Public Key
+      // Publieke sleutel
       if (item.publicKeyPem && options.includePub) {
         zip.file(`${safeName}.pub`, item.publicKeyPem);
       }
 
-      // Documentation info
+      // Documentatie
       if (options.includeInfo !== false) {
         zip.file(`info.txt`, this.generateInfoText(item));
       }
@@ -143,24 +151,23 @@ Generated with 100% client-side privacy via Web Crypto API.
     }
 
     /**
-     * Package multiple CSRs + Keys into a unified batch ZIP archive
+     * Verpak meerdere CSR's + Sleutels in een gecombineerd batch ZIP-archief
      */
     async createBatchZip(items, options = {}) {
-      const zip = new global.JSZip();
+      const zip = new this.JSZip();
       const structure = options.structure || 'folders'; // 'folders' | 'flat'
 
       const manifestRows = [
-        ['Common Name (CN)', 'Key Algorithm', 'Hash', 'SANs', 'Created At', 'CSR Filename', 'Key Filename']
+        ['Common Name (CN)', 'Sleutelalgoritme', 'Hash', 'Aangemaakt op', 'CSR Bestandsnaam', 'Sleutel Bestandsnaam']
       ];
 
       const summaryList = [];
 
       items.forEach((item, index) => {
-        const cn = item.metadata?.commonName || `certificate_${index + 1}`;
+        const cn = item.metadata?.commonName || `certificaat_${index + 1}`;
         const safeName = this.sanitizeFilename(cn);
-        const sans = (item.metadata?.sans || []).map(s => typeof s === 'string' ? s : `${s.type}:${s.value}`).join('; ');
 
-        let csrPath, keyPath, infoPath;
+        let csrPath, keyPath;
 
         if (structure === 'folders') {
           const folder = zip.folder(safeName);
@@ -184,7 +191,6 @@ Generated with 100% client-side privacy via Web Crypto API.
           `"${cn.replace(/"/g, '""')}"`,
           `"${item.metadata?.keyDetails || item.metadata?.keyType || ''}"`,
           `"${item.metadata?.hashAlgorithm || ''}"`,
-          `"${sans.replace(/"/g, '""')}"`,
           `"${item.metadata?.createdAt || ''}"`,
           `"${csrPath}"`,
           `"${keyPath}"`
@@ -193,33 +199,33 @@ Generated with 100% client-side privacy via Web Crypto API.
         summaryList.push(item.metadata);
       });
 
-      // Add Master Manifest CSV
+      // Voeg Manifest CSV toe
       const csvContent = manifestRows.map(r => r.join(',')).join('\r\n');
       zip.file('manifest.csv', csvContent);
 
-      // Add Master Summary JSON
+      // Voeg Samenvatting JSON toe
       zip.file('summary.json', JSON.stringify(summaryList, null, 2));
 
-      // Add Master README
+      // Voeg Master README toe
       const masterReadme = `================================================================================
-BATCH CERTIFICATE SIGNING REQUEST (CSR) & PRIVATE KEY REPOSITORY
+BATCH CERTIFICAAT ONDERTEKENINGSVERZOEK (CSR) & PRIVÉSLEUTEL ARCHIEF
 ================================================================================
-Total Certificates: ${items.length}
-Generated At:       ${new Date().toISOString()}
-Archive Structure:  ${structure === 'folders' ? 'Subfolders per domain' : 'Flat directory'}
+Totaal aantal certificaten: ${items.length}
+Aangemaakt op:              ${new Date().toISOString()}
+Archiefstructuur:           ${structure === 'folders' ? 'Submappen per domein' : 'Platte lijst'}
 
-INVENTORY:
+INVENTARIS:
 --------------------------------------------------------------------------------
-${items.map((it, idx) => `${(idx + 1).toString().padStart(3, ' ')}. ${it.metadata?.commonName || 'Unnamed'} (${it.metadata?.keyDetails || 'RSA'})`).join('\n')}
+${items.map((it, idx) => `${(idx + 1).toString().padStart(3, ' ')}. ${it.metadata?.commonName || 'Naamloos'} (${it.metadata?.keyDetails || 'RSA'})`).join('\n')}
 
-FILES OVERVIEW:
+OVERZICHT BESTANDEN:
 --------------------------------------------------------------------------------
-- manifest.csv : Spreadsheet of all certificates, algorithms, and SANs
-- summary.json : Structured JSON metadata export
-- *.csr        : Submit these requests to your Certificate Authority (CA)
-- *.key        : Keep these private keys SECURE and NEVER disclose them
+- manifest.csv : Overzichtstabel van alle certificaten en algoritmes
+- summary.json : Gestructureerde JSON metadata export
+- *.csr        : Verzend deze verzoeken naar uw Certificaatautoriteit (CA)
+- *.key        : Bewaar deze privésleutels STRIKT GEHEIM en deel ze nooit
 
-Generated with 100% client-side privacy via Web Crypto API.
+100% client-side gegenereerd via de browser Web Crypto API.
 ================================================================================
 `;
       zip.file('README.txt', masterReadme);
@@ -237,20 +243,19 @@ Generated with 100% client-side privacy via Web Crypto API.
     }
 
     /**
-     * Package only CSRs into a unified batch ZIP archive (without private keys)
+     * Verpak alleen CSR's in een gecombineerd batch ZIP-archief (zonder privésleutels)
      */
     async createBatchCsrOnlyZip(items, options = {}) {
-      const zip = new global.JSZip();
+      const zip = new this.JSZip();
       const structure = options.structure || 'flat';
 
       const manifestRows = [
-        ['Common Name (CN)', 'Key Algorithm', 'Hash', 'SANs', 'Created At', 'CSR Filename']
+        ['Common Name (CN)', 'Sleutelalgoritme', 'Hash', 'Aangemaakt op', 'CSR Bestandsnaam']
       ];
 
       items.forEach((item, index) => {
-        const cn = item.metadata?.commonName || `certificate_${index + 1}`;
+        const cn = item.metadata?.commonName || `certificaat_${index + 1}`;
         const safeName = this.sanitizeFilename(cn);
-        const sans = (item.metadata?.sans || []).map(s => typeof s === 'string' ? s : `${s.type}:${s.value}`).join('; ');
 
         let csrPath;
         if (structure === 'folders') {
@@ -267,7 +272,6 @@ Generated with 100% client-side privacy via Web Crypto API.
           `"${cn.replace(/"/g, '""')}"`,
           `"${item.metadata?.keyDetails || item.metadata?.keyType || ''}"`,
           `"${item.metadata?.hashAlgorithm || ''}"`,
-          `"${sans.replace(/"/g, '""')}"`,
           `"${item.metadata?.createdAt || ''}"`,
           `"${csrPath}"`
         ]);
@@ -283,13 +287,13 @@ Generated with 100% client-side privacy via Web Crypto API.
       });
 
       const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const zipFilename = options.filename || `batch_csrs_only_${dateStr}_${items.length}_items.zip`;
+      const zipFilename = options.filename || `batch_csrs_alleen_${dateStr}_${items.length}_items.zip`;
 
       return { blob: content, filename: zipFilename };
     }
 
     /**
-     * Trigger browser file download from Blob or String
+     * Trigger browser bestandsdownload vanaf Blob of String
      */
     downloadBlob(blobOrString, filename, mimeType = 'application/octet-stream') {
       const blob = blobOrString instanceof Blob ? blobOrString : new Blob([blobOrString], { type: mimeType });

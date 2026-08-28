@@ -1,24 +1,20 @@
 /**
- * Main Application Controller for GitHub Pages CSR & Key Generator.
+ * Hoofdapplicatie Controller voor CSR & Privésleutel Studio (Nederlands).
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
-  // Initialize components
+  // Componenten initialiseren
   const cryptoEngine = new window.CryptoEngine();
   const csrDecoder = new window.CSRDecoder();
   const zipExporter = new window.ZipExporter();
   const presets = window.CSR_PRESETS;
 
-  // State
+  // Status
   const state = {
     currentTab: 'single',
     single: {
-      sans: [
-        { type: 'dns', value: 'example.com' },
-        { type: 'dns', value: 'www.example.com' }
-      ],
       lastResult: null
     },
     batch: {
@@ -28,16 +24,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // DOM Elements
+  // DOM Elementen
   const tabs = document.querySelectorAll('.nav-tab');
   const tabPanes = document.querySelectorAll('.tab-pane');
   const toastContainer = document.getElementById('toast-container');
 
-  // Populate Country dropdowns
+  // Landkeuzelijst vullen
   function populateCountryDropdowns() {
     const countrySelects = document.querySelectorAll('select[name="country"]');
     countrySelects.forEach(select => {
-      select.innerHTML = '<option value="">Select Country (Optional)</option>';
+      select.innerHTML = '<option value="">Selecteer Land (Optioneel)</option>';
       presets.COUNTRIES.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c.code;
@@ -47,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Toast Notification System
+  // Toast Notificatiesysteem
   function showToast(message, type = 'info', duration = 3500) {
     const toast = document.createElement('div');
     toast.className = `toast toast-${type} animate-slide-in`;
@@ -56,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toast.innerHTML = `
       <span class="toast-icon">${icon}</span>
       <span class="toast-message">${message}</span>
-      <button class="toast-close" aria-label="Close">&times;</button>
+      <button class="toast-close" aria-label="Sluiten">&times;</button>
     `;
 
     toast.querySelector('.toast-close').addEventListener('click', () => {
@@ -74,13 +70,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }, duration);
   }
 
-  // Copy to Clipboard
-  async function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
+  // Kopiëren naar klembord
+  async function copyToClipboard(text, successMsg = 'Gekopieerd naar klembord!') {
     try {
       await navigator.clipboard.writeText(text);
       showToast(successMsg, 'success');
     } catch (err) {
-      // Fallback
+      // Terugvaloptie
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
@@ -91,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Tab Switching
+  // Tabblad Wisselen
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const targetId = tab.dataset.tab;
@@ -106,22 +102,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
-     Single CSR Generator Logic
+     Enkele CSR Generator Logica
      ========================================================================== */
 
   const singleForm = document.getElementById('single-csr-form');
   const keyTypeSelect = document.getElementById('single-key-type');
   const rsaOptionsGroup = document.getElementById('rsa-options-group');
   const eccOptionsGroup = document.getElementById('ecc-options-group');
-  const sanListEl = document.getElementById('single-san-list');
-  const sanInput = document.getElementById('single-san-input');
-  const sanTypeSelect = document.getElementById('single-san-type');
-  const addSanBtn = document.getElementById('single-add-san-btn');
   const singleResultCard = document.getElementById('single-result-card');
   const singleGenerateBtn = document.getElementById('single-generate-btn');
   const presetContainer = document.getElementById('preset-chips-container');
 
-  // Render Preset Buttons
+  // Sjablonen Knoppen Renderen
   function renderPresets() {
     presetContainer.innerHTML = '';
     presets.TEMPLATES.forEach(tmpl => {
@@ -151,15 +143,10 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('single-hash-alg').value = cfg.hash;
     }
 
-    if (cfg.sans) {
-      state.single.sans = [...cfg.sans];
-      renderSingleSans();
-    }
-
-    showToast(`Loaded preset: ${tmpl.name}`, 'info');
+    showToast(`Sjabloon geladen: ${tmpl.name}`, 'info');
   }
 
-  // Key Algorithm Dropdown Switcher
+  // Sleutelalgoritme dropdown schakelaar
   function updateKeyAlgorithmOptions() {
     const val = keyTypeSelect.value;
     if (val === 'RSA') {
@@ -176,66 +163,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   keyTypeSelect.addEventListener('change', updateKeyAlgorithmOptions);
 
-  // SAN Chips Management
-  function renderSingleSans() {
-    sanListEl.innerHTML = '';
-    if (state.single.sans.length === 0) {
-      sanListEl.innerHTML = '<span class="empty-san-hint">No SAN entries. Common Name will be used as primary identifier.</span>';
-      return;
-    }
-
-    state.single.sans.forEach((san, index) => {
-      const chip = document.createElement('div');
-      chip.className = 'san-chip';
-      chip.innerHTML = `
-        <span class="san-tag-type">${san.type.toUpperCase()}</span>
-        <span class="san-tag-val">${san.value}</span>
-        <button type="button" class="san-remove-btn" data-index="${index}" title="Remove SAN">&times;</button>
-      `;
-      chip.querySelector('.san-remove-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.single.sans.splice(index, 1);
-        renderSingleSans();
-      });
-      sanListEl.appendChild(chip);
-    });
-  }
-
-  function addSanFromInput() {
-    const val = sanInput.value.trim();
-    const type = sanTypeSelect.value;
-    if (!val) return;
-
-    // Split on comma or space if user pasted multiple
-    const tokens = val.split(/[,\s]+/).filter(Boolean);
-    tokens.forEach(tok => {
-      const exists = state.single.sans.some(s => s.type === type && s.value.toLowerCase() === tok.toLowerCase());
-      if (!exists) {
-        state.single.sans.push({ type, value: tok });
-      }
-    });
-
-    sanInput.value = '';
-    renderSingleSans();
-  }
-
-  addSanBtn.addEventListener('click', addSanFromInput);
-  sanInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addSanFromInput();
-    }
-  });
-
-  // Validate that Common Name is a valid domain/URL including "www."
+  // Valideer dat de Common Name een geldig domein/URL is inclusief "www."
   function validateCommonName(cn) {
     if (!cn || !cn.trim()) {
-      return { valid: false, error: 'Common Name (CN) is required.' };
+      return { valid: false, error: 'Common Name (CN) is verplicht.' };
     }
 
     let cleaned = cn.trim();
 
-    // If user entered a full URL with scheme (e.g. https://www.example.com/path), extract hostname
+    // Als de gebruiker een volledige URL met schema invoert (bijv. https://www.voorbeeld.nl/pad), extraheer de hostnaam
     if (/^https?:\/\//i.test(cleaned)) {
       try {
         const url = new URL(cleaned);
@@ -245,51 +181,45 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Remove any trailing slashes, paths or ports
+    // Verwijder eventuele afsluitende slashes, paden of poorten
     cleaned = cleaned.replace(/:\d+$/, '').replace(/\/+.*$/, '');
 
-    // Must include "www."
+    // Moet "www." bevatten
     if (!cleaned.toLowerCase().includes('www.')) {
       return {
         valid: false,
         cleaned: `www.${cleaned}`,
-        error: 'Common Name must be a valid URL/domain including "www." (e.g., www.example.com or https://www.example.com)'
+        error: 'Common Name moet een geldige domeinnaam zijn inclusief "www." (bijv. www.voorbeeld.nl of https://www.voorbeeld.nl)'
       };
     }
 
-    // Check valid domain format with www.
+    // Controleer domeinnaamformaat
     const domainPattern = /^(\*\.)?www\.[a-zA-Z0-9_\-]+(\.[a-zA-Z0-9_\-]+)+$/i;
     if (!domainPattern.test(cleaned)) {
       return {
         valid: false,
         cleaned,
-        error: 'Common Name must be a valid domain formatted with "www." (e.g., www.example.com)'
+        error: 'Common Name moet een geldig domeinformaat hebben met "www." (bijv. www.voorbeeld.nl)'
       };
     }
 
     return { valid: true, hostname: cleaned };
   }
 
-  // Auto-suggest CN as SAN & auto-format www.
+  // Automatisch opschonen van CN bij verlaten invoerveld
   document.getElementById('single-cn').addEventListener('blur', (e) => {
     let cn = e.target.value.trim();
     if (!cn) return;
 
-    // If user pasted full URL, clean to hostname
     if (/^https?:\/\//i.test(cn)) {
       try {
         cn = new URL(cn).hostname;
         e.target.value = cn;
       } catch (err) {}
     }
-
-    if (cn && state.single.sans.length === 0) {
-      state.single.sans.push({ type: 'dns', value: cn });
-      renderSingleSans();
-    }
   });
 
-  // Handle Single CSR Generation Form Submit
+  // Enkele CSR Formulier Verzenden
   singleForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -304,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const cn = validation.hostname;
-    cnInput.value = cn; // update input with cleaned hostname
+    cnInput.value = cn;
 
     const org = document.getElementById('single-org').value.trim();
     const ou = document.getElementById('single-ou').value.trim();
@@ -319,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hash = document.getElementById('single-hash-alg').value;
 
     singleGenerateBtn.disabled = true;
-    singleGenerateBtn.innerHTML = '<span class="spinner"></span> Generating Keypair & CSR...';
+    singleGenerateBtn.innerHTML = '<span class="spinner"></span> Sleutelpaar & CSR Genereren...';
 
     try {
       const result = await cryptoEngine.createCSR({
@@ -332,7 +262,6 @@ document.addEventListener('DOMContentLoaded', () => {
           locality: locality,
           emailAddress: email
         },
-        san: state.single.sans,
         keyType,
         keySize,
         namedCurve,
@@ -341,21 +270,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       state.single.lastResult = result;
       displaySingleResult(result);
-      showToast('Certificate Request & Private Key generated successfully!', 'success');
+      showToast('Certificaataanvraag en privésleutel succesvol gegenereerd!', 'success');
 
-      // Scroll to result card
+      // Scroll naar resultaatkaart
       singleResultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
     } catch (err) {
       console.error(err);
-      showToast(`Generation failed: ${err.message}`, 'error', 6000);
+      showToast(`Generatie mislukt: ${err.message}`, 'error', 6000);
     } finally {
       singleGenerateBtn.disabled = false;
-      singleGenerateBtn.innerHTML = '<span>⚡ Generate CSR & Private Key</span>';
+      singleGenerateBtn.innerHTML = '<span>⚡ Genereer CSR & Privésleutel</span>';
     }
   });
 
-  // Display Single Result Card
+  // Toon Resultaat Kaart
   function displaySingleResult(result) {
     singleResultCard.style.display = 'block';
 
@@ -374,18 +303,18 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('res-openssl-cmd').textContent = opensslCmd;
   }
 
-  // Single Result Action Buttons
+  // Resultaat Actieknoppen
   document.getElementById('btn-copy-csr').addEventListener('click', () => {
-    if (state.single.lastResult) copyToClipboard(state.single.lastResult.csrPem, 'CSR copied to clipboard!');
+    if (state.single.lastResult) copyToClipboard(state.single.lastResult.csrPem, 'CSR gekopieerd naar klembord!');
   });
 
   document.getElementById('btn-copy-key').addEventListener('click', () => {
-    if (state.single.lastResult) copyToClipboard(state.single.lastResult.privateKeyPem, 'Private key copied to clipboard! (Keep it secret)');
+    if (state.single.lastResult) copyToClipboard(state.single.lastResult.privateKeyPem, 'Privésleutel gekopieerd! (Houd deze strikt geheim)');
   });
 
   document.getElementById('btn-copy-openssl').addEventListener('click', () => {
     const cmd = document.getElementById('res-openssl-cmd').textContent;
-    copyToClipboard(cmd, 'OpenSSL verify command copied!');
+    copyToClipboard(cmd, 'OpenSSL verificatiecommando gekopieerd!');
   });
 
   document.getElementById('btn-download-csr').addEventListener('click', () => {
@@ -394,13 +323,13 @@ document.addEventListener('DOMContentLoaded', () => {
     zipExporter.downloadBlob(state.single.lastResult.csrPem, `${safeName}.csr`, 'application/pkcs10');
   });
 
-  // Download CSR inside ZIP
+  // Download CSR in een ZIP-bestand
   async function downloadCsrOnlyZip() {
     if (!state.single.lastResult) return;
     const btn = document.getElementById('btn-download-csr-zip');
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Archiving CSR in ZIP...';
+      btn.innerHTML = '<span class="spinner"></span> CSR verpakken in ZIP...';
     }
 
     try {
@@ -408,13 +337,13 @@ document.addEventListener('DOMContentLoaded', () => {
         includeInfo: true
       });
       zipExporter.downloadBlob(blob, filename, 'application/zip');
-      showToast(`Downloaded ${filename} (CSR in ZIP archive)`, 'success');
+      showToast(`Gedownload: ${filename} (CSR in ZIP-bestand)`, 'success');
     } catch (err) {
-      showToast(`CSR ZIP failed: ${err.message}`, 'error');
+      showToast(`ZIP generatie mislukt: ${err.message}`, 'error');
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<span>📦 Download CSR in ZIP (.csr inside .zip)</span>';
+        btn.innerHTML = '<span>📦 Download CSR in ZIP (.csr in .zip)</span>';
       }
     }
   }
@@ -433,24 +362,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!state.single.lastResult) return;
     const btn = document.getElementById('btn-download-single-zip');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Archiving Full ZIP...';
+    btn.innerHTML = '<span class="spinner"></span> Volledig pakket in ZIP verpakken...';
 
     try {
       const { blob, filename } = await zipExporter.createSingleZip(state.single.lastResult, {
         includeRsaPkcs1: true
       });
       zipExporter.downloadBlob(blob, filename, 'application/zip');
-      showToast(`Downloaded ${filename}`, 'success');
+      showToast(`Gedownload: ${filename}`, 'success');
     } catch (err) {
-      showToast(`ZIP generation failed: ${err.message}`, 'error');
+      showToast(`ZIP generatie mislukt: ${err.message}`, 'error');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<span>📦 Download Full Package ZIP (.csr + .key + info.txt)</span>';
+      btn.innerHTML = '<span>📦 Download Volledig Pakket ZIP (.csr + .key + info.txt)</span>';
     }
   });
 
   /* ==========================================================================
-     Batch / Bulk CSR Generator Logic
+     Batch / Bulk CSR Generator Logica
      ========================================================================== */
 
   const batchDomainsInput = document.getElementById('batch-domains-input');
@@ -462,6 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const batchResultsTable = document.getElementById('batch-results-table');
   const batchResultsTbody = document.getElementById('batch-results-tbody');
   const batchDownloadZipBtn = document.getElementById('batch-download-zip-btn');
+  const batchDownloadCsrZipBtn = document.getElementById('batch-download-csr-zip-btn');
   const batchKeyTypeSelect = document.getElementById('batch-key-type');
   const batchRsaGroup = document.getElementById('batch-rsa-group');
   const batchEccGroup = document.getElementById('batch-ecc-group');
@@ -478,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   batchKeyTypeSelect.addEventListener('change', updateBatchKeyOptions);
 
-  // File Upload parsing
+  // Bestandsupload parsing
   batchCsvFileInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -486,65 +416,55 @@ document.addEventListener('DOMContentLoaded', () => {
     const reader = new FileReader();
     reader.onload = (evt) => {
       batchDomainsInput.value = evt.target.result;
-      showToast(`Loaded ${file.name}`, 'info');
+      showToast(`Bestand geladen: ${file.name}`, 'info');
     };
     reader.readAsText(file);
   });
 
-  // Parse lines/CSV into domain items (ensuring valid www. URLs)
+  // Tekstregels of CSV parsen naar domeinobjecten
   function parseBatchInput(text) {
     const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const items = [];
 
     for (const line of lines) {
-      if (line.startsWith('#') || line.toLowerCase().startsWith('common name')) continue;
+      if (line.startsWith('#') || line.toLowerCase().startsWith('common name') || line.toLowerCase().startsWith('domein')) continue;
 
       let cn = '';
-      let sanStr = '';
       let org = '';
       let country = '';
 
       if (line.includes(',')) {
-        // CSV row format: CN, [SAN1;SAN2], [Org], [Country]
+        // CSV formaat: CN, [Organisatie], [Land]
         const parts = line.split(',').map(p => p.trim().replace(/^"|"$/g, ''));
         cn = parts[0];
-        sanStr = parts[1] || '';
-        org = parts[2] || '';
-        country = parts[3] || '';
+        org = parts[1] || '';
+        country = parts[2] || '';
       } else {
         cn = line;
       }
 
       if (!cn) continue;
 
-      // Ensure domain is a valid URL/domain with www.
       const valRes = validateCommonName(cn);
       const cleanCn = valRes.valid ? valRes.hostname : (valRes.cleaned || (cn.startsWith('www.') ? cn : `www.${cn}`));
 
-      const sans = sanStr ? sanStr.split(';').map(s => {
-        s = s.trim();
-        return { type: s.includes(':') ? s.split(':')[0] : 'dns', value: s.includes(':') ? s.split(':')[1] : s };
-      }) : [{ type: 'dns', value: cleanCn }];
-
-      items.push({ commonName: cleanCn, sans, org, country });
+      items.push({ commonName: cleanCn, org, country });
     }
     return items;
   }
 
-  const batchDownloadCsrZipBtn = document.getElementById('batch-download-csr-zip-btn');
-
-  // Handle Batch Generation
+  // Batch Generatie Uitvoeren
   batchGenerateBtn.addEventListener('click', async () => {
     const text = batchDomainsInput.value.trim();
     if (!text) {
-      showToast('Please enter at least one domain or upload a list.', 'error');
+      showToast('Voer ten minste één domeinnaam in of upload een lijst.', 'error');
       batchDomainsInput.focus();
       return;
     }
 
     const items = parseBatchInput(text);
     if (items.length === 0) {
-      showToast('No valid domains found in input.', 'error');
+      showToast('Geen geldige domeinnamen gevonden in de invoer.', 'error');
       return;
     }
 
@@ -575,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     for (let i = 0; i < total; i++) {
       const item = items[i];
-      batchProgressText.textContent = `Generating ${i + 1} of ${total}: ${item.commonName}...`;
+      batchProgressText.textContent = `Genereren ${i + 1} van ${total}: ${item.commonName}...`;
       batchProgressBar.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
 
       try {
@@ -588,7 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
             state: defaultState,
             locality: defaultLocality
           },
-          san: item.sans,
           keyType,
           keySize,
           namedCurve,
@@ -598,21 +517,21 @@ document.addEventListener('DOMContentLoaded', () => {
         state.batch.results.push(result);
         completed++;
 
-        // Add row to table
+        // Regel toevoegen aan tabel
         const row = document.createElement('tr');
         row.innerHTML = `
           <td><strong>${item.commonName}</strong></td>
           <td>${result.metadata.keyDetails}</td>
-          <td><span class="badge badge-success">Generated (${result.metadata.generationTimeMs}ms)</span></td>
+          <td><span class="badge badge-success">Gegenereerd (${result.metadata.generationTimeMs}ms)</span></td>
           <td class="table-actions">
-            <button type="button" class="btn-sm btn-outline" data-action="copy-csr" data-index="${state.batch.results.length - 1}">Copy CSR</button>
+            <button type="button" class="btn-sm btn-outline" data-action="copy-csr" data-index="${state.batch.results.length - 1}">Kopieer CSR</button>
             <button type="button" class="btn-sm btn-cyan" data-action="download-csr-zip" data-index="${state.batch.results.length - 1}">ZIP CSR</button>
-            <button type="button" class="btn-sm btn-primary" data-action="download-zip" data-index="${state.batch.results.length - 1}">Full ZIP</button>
+            <button type="button" class="btn-sm btn-primary" data-action="download-zip" data-index="${state.batch.results.length - 1}">Volledige ZIP</button>
           </td>
         `;
 
         row.querySelector('[data-action="copy-csr"]').addEventListener('click', () => {
-          copyToClipboard(result.csrPem, `CSR for ${item.commonName} copied!`);
+          copyToClipboard(result.csrPem, `CSR voor ${item.commonName} gekopieerd!`);
         });
         row.querySelector('[data-action="download-csr-zip"]').addEventListener('click', async () => {
           const { blob, filename } = await zipExporter.createCsrOnlyZip(result);
@@ -626,36 +545,36 @@ document.addEventListener('DOMContentLoaded', () => {
         batchResultsTbody.appendChild(row);
 
       } catch (err) {
-        console.error(`Error generating ${item.commonName}`, err);
+        console.error(`Fout bij genereren van ${item.commonName}`, err);
         const row = document.createElement('tr');
         row.innerHTML = `
           <td><strong>${item.commonName}</strong></td>
           <td>-</td>
-          <td><span class="badge badge-error">Failed: ${err.message}</span></td>
+          <td><span class="badge badge-error">Mislukt: ${err.message}</span></td>
           <td>-</td>
         `;
         batchResultsTbody.appendChild(row);
       }
     }
 
-    batchProgressText.textContent = `Completed ${completed} of ${total} certificate requests!`;
+    batchProgressText.textContent = `${completed} van ${total} certificaataanvragen succesvol voltooid!`;
     batchGenerateBtn.disabled = false;
     state.batch.isProcessing = false;
 
     if (state.batch.results.length > 0) {
       if (batchDownloadCsrZipBtn) batchDownloadCsrZipBtn.style.display = 'inline-flex';
       if (batchDownloadZipBtn) batchDownloadZipBtn.style.display = 'inline-flex';
-      showToast(`Batch generation complete! Generated ${completed} certificates.`, 'success');
+      showToast(`Batch-generatie voltooid! ${completed} certificaten aangemaakt.`, 'success');
     }
   });
 
-  // Download Unified Batch CSRs Only ZIP
+  // Download Gecombineerd Alleen CSR's ZIP-archief
   if (batchDownloadCsrZipBtn) {
     batchDownloadCsrZipBtn.addEventListener('click', async () => {
       if (state.batch.results.length === 0) return;
 
       batchDownloadCsrZipBtn.disabled = true;
-      batchDownloadCsrZipBtn.innerHTML = '<span class="spinner"></span> Archiving All CSRs into ZIP...';
+      batchDownloadCsrZipBtn.innerHTML = '<span class="spinner"></span> CSR\'s verpakken in ZIP...';
 
       const structure = document.getElementById('batch-zip-structure').value;
 
@@ -664,22 +583,22 @@ document.addEventListener('DOMContentLoaded', () => {
           structure: structure
         });
         zipExporter.downloadBlob(blob, filename, 'application/zip');
-        showToast(`Downloaded ${filename} (All CSRs in ZIP)`, 'success');
+        showToast(`Gedownload: ${filename} (Alle CSR's in ZIP)`, 'success');
       } catch (err) {
-        showToast(`Batch CSR ZIP failed: ${err.message}`, 'error');
+        showToast(`Batch CSR ZIP mislukt: ${err.message}`, 'error');
       } finally {
         batchDownloadCsrZipBtn.disabled = false;
-        batchDownloadCsrZipBtn.innerHTML = '<span>📦 Download All CSRs in ZIP Archive</span>';
+        batchDownloadCsrZipBtn.innerHTML = '<span>📦 Download Alle CSR\'s in ZIP-archief</span>';
       }
     });
   }
 
-  // Download Unified Batch Full ZIP
+  // Download Gecombineerd Volledig ZIP-archief
   batchDownloadZipBtn.addEventListener('click', async () => {
     if (state.batch.results.length === 0) return;
 
     batchDownloadZipBtn.disabled = true;
-    batchDownloadZipBtn.innerHTML = '<span class="spinner"></span> Packaging All Certificates in ZIP...';
+    batchDownloadZipBtn.innerHTML = '<span class="spinner"></span> Certificaten verpakken in ZIP...';
 
     const structure = document.getElementById('batch-zip-structure').value;
 
@@ -688,18 +607,18 @@ document.addEventListener('DOMContentLoaded', () => {
         structure: structure
       });
       zipExporter.downloadBlob(blob, filename, 'application/zip');
-      showToast(`Downloaded ${filename}`, 'success');
+      showToast(`Gedownload: ${filename}`, 'success');
     } catch (err) {
-      showToast(`Batch ZIP failed: ${err.message}`, 'error');
+      showToast(`Batch ZIP mislukt: ${err.message}`, 'error');
     } finally {
       batchDownloadZipBtn.disabled = false;
-      batchDownloadZipBtn.innerHTML = '<span>📦 Download Full Archive ZIP (.csr + .key)</span>';
+      batchDownloadZipBtn.innerHTML = '<span>📦 Download Volledig Archief ZIP (.csr + .key)</span>';
     }
   });
 
   /* ==========================================================================
-     CSR Inspector & Decoder Logic
-     ========================================================================== */
+     CSR Inspecteur & Decoder Logica
+     ========================================================================= */
 
   const inspectInput = document.getElementById('inspect-csr-input');
   const inspectBtn = document.getElementById('inspect-decode-btn');
@@ -709,70 +628,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function performInspection(csrText) {
     if (!csrText || !csrText.trim()) {
-      showToast('Please paste a CSR or upload a .csr file.', 'error');
+      showToast('Plak een CSR of upload een .csr-bestand.', 'error');
       return;
     }
 
     inspectBtn.disabled = true;
-    inspectBtn.innerHTML = '<span class="spinner"></span> Inspecting ASN.1 Structure...';
+    inspectBtn.innerHTML = '<span class="spinner"></span> ASN.1 Structuur Inspecteren...';
 
     try {
       const decoded = await csrDecoder.decode(csrText.trim());
       displayInspectionResults(decoded);
-      showToast('CSR decoded and signature verified!', 'success');
+      showToast('CSR succesvol gedecodeerd en handtekening geverifieerd!', 'success');
       inspectResultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
       console.error(err);
-      showToast(`Decoding failed: ${err.message}`, 'error', 6000);
+      showToast(`Decoderen mislukt: ${err.message}`, 'error', 6000);
       inspectResultCard.style.display = 'none';
     } finally {
       inspectBtn.disabled = false;
-      inspectBtn.innerHTML = '<span>🔍 Inspect & Verify CSR</span>';
+      inspectBtn.innerHTML = '<span>🔍 Inspecteer & Verifieer CSR</span>';
     }
   }
 
   function displayInspectionResults(d) {
     inspectResultCard.style.display = 'block';
 
-    // Signature status badge
+    // Handtekening statusbadge
     const sigBadge = document.getElementById('inspect-sig-badge');
     if (d.signatureValid === true) {
       sigBadge.className = 'badge badge-success badge-lg';
-      sigBadge.innerHTML = '✓ Self-Signature Verified OK';
+      sigBadge.innerHTML = '✓ Zelfondertekening Geverifieerd (OK)';
     } else if (d.signatureValid === false) {
       sigBadge.className = 'badge badge-error badge-lg';
-      sigBadge.innerHTML = '✕ Signature Verification Failed';
+      sigBadge.innerHTML = '✕ Handtekeningverificatie Mislukt';
     } else {
       sigBadge.className = 'badge badge-warning badge-lg';
-      sigBadge.innerHTML = 'ℹ Self-Signature Not Verified';
+      sigBadge.innerHTML = 'ℹ Zelfondertekening Niet Geverifieerd';
     }
 
-    document.getElementById('inspect-cn').textContent = d.subject.commonName || '(None)';
-    document.getElementById('inspect-org').textContent = d.subject.organization || '(None)';
-    document.getElementById('inspect-ou').textContent = d.subject.organizationalUnit || '(None)';
-    document.getElementById('inspect-country').textContent = d.subject.country || '(None)';
-    document.getElementById('inspect-state').textContent = d.subject.state || '(None)';
-    document.getElementById('inspect-locality').textContent = d.subject.locality || '(None)';
-    document.getElementById('inspect-email').textContent = d.subject.emailAddress || '(None)';
+    document.getElementById('inspect-cn').textContent = d.subject.commonName || '(Geen)';
+    document.getElementById('inspect-org').textContent = d.subject.organization || '(Geen)';
+    document.getElementById('inspect-ou').textContent = d.subject.organizationalUnit || '(Geen)';
+    document.getElementById('inspect-country').textContent = d.subject.country || '(Geen)';
+    document.getElementById('inspect-state').textContent = d.subject.state || '(Geen)';
+    document.getElementById('inspect-locality').textContent = d.subject.locality || '(Geen)';
+    document.getElementById('inspect-email').textContent = d.subject.emailAddress || '(Geen)';
 
     document.getElementById('inspect-pubkey-alg').textContent = d.publicKeyInfo.details || d.publicKeyInfo.algorithm;
     document.getElementById('inspect-sig-alg').textContent = d.signatureInfo.name || d.signatureInfo.oid;
 
-    // SAN list
-    const sanContainer = document.getElementById('inspect-san-list');
-    sanContainer.innerHTML = '';
-    if (d.extensions.san && d.extensions.san.length > 0) {
-      d.extensions.san.forEach(s => {
-        const chip = document.createElement('div');
-        chip.className = 'san-chip';
-        chip.innerHTML = `<span class="san-tag-type">${s.type}</span><span class="san-tag-val">${s.value}</span>`;
-        sanContainer.appendChild(chip);
-      });
-    } else {
-      sanContainer.innerHTML = '<span class="text-muted">No Subject Alternative Names (SAN) found.</span>';
-    }
-
-    // Hex Signature
+    // Hex Handtekening
     document.getElementById('inspect-sig-hex').textContent = d.signatureHex;
   }
 
@@ -810,7 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reader.readAsText(file);
   }
 
-  // Keyboard Shortcuts: Ctrl/Cmd + Enter to trigger generation on active tab
+  // Sneltoetsen: Ctrl/Cmd + Enter om generatie te starten
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       if (state.currentTab === 'single') {
@@ -823,10 +728,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Initial setup
+  // Initiële opstart
   populateCountryDropdowns();
   renderPresets();
-  renderSingleSans();
   updateKeyAlgorithmOptions();
   updateBatchKeyOptions();
 });
